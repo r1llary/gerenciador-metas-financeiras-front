@@ -1,0 +1,32 @@
+﻿@model MetaFormularioViewModel
+
+@{
+    ViewData["Title"] = "Nova meta";
+}
+
+<h1>Nova meta</h1>
+
+@if (ViewData["Erro"] != null)
+{
+    <p style="color: red;">@ViewData["Erro"]</p>
+}
+
+<form asp-action="Criar" method="post">
+    <div>
+        <label asp-for="UsuarioId">Usuário</label><br />
+        <select asp-for="UsuarioId" asp-items="@(ViewData["Usuarios"] as SelectList)">
+            <option value="0">-- Selecione --</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="Nome">Nome</label><br />
+        <input asp-for="Nome" />
+    </div>
+    <div>
+        <label asp-for="ValorObjetivo">Valor objetivo</label><br />
+        <input asp-for="ValorObjetivo" />
+    </div>
+    <button type="submit">Cadastrar</button>
+</form>
+
+<p><a asp-action="Index">Voltar</a></p>

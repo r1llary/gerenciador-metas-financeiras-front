@@ -1,0 +1,26 @@
+﻿@model MetaFormularioViewModel
+
+@{
+    ViewData["Title"] = "Editar meta";
+}
+
+<h1>Editar meta</h1>
+
+@if (ViewData["Erro"] != null)
+{
+    <p style="color: red;">@ViewData["Erro"]</p>
+}
+
+<form asp-action="Editar" asp-route-id="@ViewData["Id"]" method="post">
+    <div>
+        <label asp-for="Nome">Nome</label><br />
+        <input asp-for="Nome" />
+    </div>
+    <div>
+        <label asp-for="ValorObjetivo">Valor objetivo</label><br />
+        <input asp-for="ValorObjetivo" />
+    </div>
+    <button type="submit">Salvar</button>
+</form>
+
+<p><a asp-action="Index">Voltar</a></p>

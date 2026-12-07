@@ -1,0 +1,50 @@
+﻿@model List<MetaViewModel>
+
+@{
+    ViewData["Title"] = "Metas";
+}
+
+<h1>Metas financeiras</h1>
+
+@if (TempData["Sucesso"] != null)
+{
+    <p style="color: green;">@TempData["Sucesso"]</p>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <p style="color: red;">@TempData["Erro"]</p>
+}
+
+<p><a asp-action="Criar">Nova meta</a></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nome</th>
+            <th>Valor objetivo</th>
+            <th>Valor economizado</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (MetaViewModel meta in Model)
+        {
+            <tr>
+                <td>@meta.Id</td>
+                <td>@meta.Nome</td>
+                <td>R$ @meta.ValorObjetivo.ToString("N2")</td>
+                <td>R$ @meta.ValorEconomizado.ToString("N2")</td>
+                <td>
+                    <a asp-action="Editar" asp-route-id="@meta.Id">Editar</a> |
+                    <a asp-action="EditarParcial" asp-route-id="@meta.Id">Editar parcial</a>
+                    <form asp-action="Excluir" asp-route-id="@meta.Id" method="post" style="display: inline;"
+                          onsubmit="return confirm('Deseja excluir esta meta?');">
+                        <button type="submit">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
