@@ -1,6 +1,6 @@
-﻿using GerenciadorMetasFinanceiras.Front.Mvc.Models;
+﻿using System.Text.Json;
+using GerenciadorMetasFinanceiras.Front.Mvc.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
 
 namespace GerenciadorMetasFinanceiras.Front.Mvc.Controllers
 {
@@ -13,10 +13,10 @@ namespace GerenciadorMetasFinanceiras.Front.Mvc.Controllers
             api = fabricaHttp.CreateClient("Api");
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            RespostaApi<List<UsuarioViewModel>>? resposta =
-                await api.GetFromJsonAsync<RespostaApi<List<UsuarioViewModel>>>("api/usuarios");
+            RespostaApi<List<UsuarioViewModel>>? resposta = await api.GetFromJsonAsync<RespostaApi<List<UsuarioViewModel>>>("api/usuarios");
 
             return View(resposta?.Dados ?? new List<UsuarioViewModel>());
         }
@@ -35,12 +35,71 @@ namespace GerenciadorMetasFinanceiras.Front.Mvc.Controllers
 
             if (!resposta.IsSuccessStatusCode)
             {
-                    ViewData["Erro"] = await LerMensagemErro(resposta, "Não foi possível cadastrar o usuário.");
-                   
+                ViewData["Erro"] = await LerMensagemErro(resposta, "Não foi possível cadastrar o usuário.");
                 return View(formulario);
             }
 
             TempData["Sucesso"] = "Usuário cadastrado com sucesso.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Editar(long id)
+        {
+            HttpResponseMessage resposta = await api.GetAsync($"api/usuarios/{id}");
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                TempData["Erro"] = await LerMensagemErro(resposta, "Usuário não encontrado.");
+                return RedirectToAction(nameof(Index));
+            }
+
+            RespostaApi<UsuarioViewModel>? conteudo = await resposta.Content.ReadFromJsonAsync<RespostaApi<UsuarioViewModel>>();
+
+            UsuarioFormularioViewModel formulario = new UsuarioFormularioViewModel
+            {
+                Nome = conteudo!.Dados!.Nome,
+                Email = conteudo.Dados.Email
+            };
+
+            ViewData["Id"] = id;
+
+            return View(formulario);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(long id, UsuarioFormularioViewModel formulario)
+        {
+            HttpResponseMessage resposta = await api.PutAsJsonAsync($"api/usuarios/{id}", formulario);
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                ViewData["Erro"] = await LerMensagemErro(resposta, "Não foi possível atualizar o usuário.");
+                ViewData["Id"] = id;
+                return View(formulario);
+            }
+
+            TempData["Sucesso"] = "Usuário atualizado com sucesso.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Excluir(long id)
+        {
+            HttpResponseMessage resposta = await api.DeleteAsync($"api/usuarios/{id}");
+
+            if (!resposta.IsSuccessStatusCode)
+            {
+                TempData["Erro"] = await LerMensagemErro(resposta, "Não foi possível excluir o usuário.");
+            }
+            else
+            {
+                TempData["Sucesso"] = "Usuário excluído com sucesso.";
+            }
 
             return RedirectToAction(nameof(Index));
         }
