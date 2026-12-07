@@ -6,6 +6,12 @@
 
 <h1>Usuários</h1>
 
+@if (TempData["Sucesso"] != null){
+    <p style="color: green;">@TempData["Sucesso"]</p>
+}
+
+<p><a asp-action="Criar">Novo usuário</a></p>
+
 <table>
     <thead>
         <tr>
