@@ -1,0 +1,23 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Gerenciador de Metas</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <nav>
+        <a asp-controller="Home" asp-action="Index">Início</a> |
+        <a asp-controller="Usuarios" asp-action="Index">Usuários</a> |
+        <a asp-controller="Metas" asp-action="Index">Metas</a> |
+        <a asp-controller="Transacoes" asp-action="Index">Transações</a>
+    </nav>
+    <hr />
+
+    <main>
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
