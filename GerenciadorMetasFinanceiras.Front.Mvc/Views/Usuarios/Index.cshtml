@@ -1,0 +1,50 @@
+﻿@model List<UsuarioViewModel>
+
+@{
+    ViewData["Title"] = "Usuários";
+}
+
+<h1>Usuários</h1>
+
+@if (TempData["Sucesso"] != null){
+    <p style="color: green;">@TempData["Sucesso"]</p>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <p style="color: red;">@TempData["Erro"]</p>
+}
+
+<p><a asp-action="Criar">Novo usuário</a></p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Ativo</th>
+            <th>Data de criação</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var usuario in Model)
+        {
+            <tr>
+                <td>@usuario.Id</td>
+                <td>@usuario.Nome</td>
+                <td>@usuario.Email</td>
+                <td>@(usuario.Ativo ? "Sim" : "Não")</td>
+                <td>@usuario.DataCriacao.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                    <a asp-action="Editar" asp-route-id="@usuario.Id">Editar</a>
+                    <form asp-action="Excluir" asp-route-id="@usuario.Id" method="post" style="display: inline;"
+                          onsubmit="return confirm('Deseja excluir este usuário?');">
+                        <button type="submit">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
