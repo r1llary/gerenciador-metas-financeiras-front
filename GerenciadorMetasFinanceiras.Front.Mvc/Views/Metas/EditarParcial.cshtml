@@ -1,0 +1,28 @@
+﻿@model MetaParcialFormularioViewModel
+
+@{
+    ViewData["Title"] = "Editar meta parcialmente";
+}
+
+<h1>Editar meta parcialmente</h1>
+
+<p>Preencha <strong>somente</strong> o que deseja alterar. Campos vazios não são modificados.</p>
+
+@if (TempData["Erro"] != null)
+{
+    <p style="color: red;">@TempData["Erro"]</p>
+}
+
+<form asp-action="EditarParcial" asp-route-id="@ViewData["Id"]" method="post">
+    <div>
+        <label asp-for="Nome">Nome (atual: @ViewData["NomeAtual"])</label><br />
+        <input asp-for="Nome" />
+    </div>
+    <div>
+        <label asp-for="ValorObjetivo">Valor objetivo (atual: R$ @ViewData["ValorAtual"])</label><br />
+        <input asp-for="ValorObjetivo" />
+    </div>
+    <button type="submit">Salvar</button>
+</form>
+
+<p><a asp-action="Index">Voltar</a></p>
