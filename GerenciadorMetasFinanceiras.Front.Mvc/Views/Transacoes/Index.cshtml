@@ -1,0 +1,79 @@
+﻿@model List<TransacaoViewModel>
+
+@{
+    ViewData["Title"] = "Transações";
+    MetaViewModel? metaSelecionada = ViewData["MetaSelecionada"] as MetaViewModel;
+}
+
+<h1>Transações</h1>
+
+@if (TempData["Sucesso"] != null)
+{
+    <p style="color: green;">@TempData["Sucesso"]</p>
+}
+
+@if (TempData["Erro"] != null)
+{
+    <p style="color: red;">@TempData["Erro"]</p>
+}
+
+@if (ViewData["Erro"] != null)
+{
+    <p style="color: red;">@ViewData["Erro"]</p>
+}
+
+<form asp-action="Index" method="get">
+    <label for="metaId">Meta:</label>
+    <select id="metaId" name="metaId" asp-items="@(ViewData["Metas"] as SelectList)" onchange="this.form.submit();">
+        <option value="">-- Selecione uma meta --</option>
+    </select>
+</form>
+
+@if (metaSelecionada != null)
+{
+    <p>
+        Objetivo: R$ @metaSelecionada.ValorObjetivo.ToString("N2") |
+        Economizado: R$ @metaSelecionada.ValorEconomizado.ToString("N2")
+    </p>
+
+    <h2>Registrar transação</h2>
+
+    <form asp-action="Registrar" asp-route-metaId="@metaSelecionada.Id" method="post">
+        <div>
+            <label for="Tipo">Tipo</label><br />
+            <select id="Tipo" name="Tipo">
+                <option value="Deposito">Depósito</option>
+                <option value="Retirada">Retirada</option>
+            </select>
+        </div>
+        <div>
+            <label for="Valor">Valor</label><br />
+            <input id="Valor" name="Valor" />
+        </div>
+        <button type="submit">Registrar</button>
+    </form>
+
+    <h2>Histórico</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Tipo</th>
+                <th>Valor</th>
+                <th>Data</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (TransacaoViewModel transacao in Model)
+            {
+                <tr>
+                    <td>@transacao.Id</td>
+                    <td>@(transacao.Tipo == TipoTransacao.Deposito ? "Depósito" : "Retirada")</td>
+                    <td>R$ @transacao.Valor.ToString("N2")</td>
+                    <td>@transacao.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
